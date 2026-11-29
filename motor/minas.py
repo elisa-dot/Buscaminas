@@ -29,11 +29,11 @@ class minasFijas(estrategiaMinas):
     def __init__(self, posiciones):
         self._posiciones = set(posiciones)
 
-    def colocar(self, filas, columnas, cantidad = None):
-        for f,c in self._posiciones:
-            if not (0 <= f < filas and 0 <= c< columnas):
-                raise ValueError(f"Mina fuera del tablero")
-            return set(self._posiciones)
+    def colocar(self, filas, columnas, cantidad=None):
+        for f, c in self._posiciones:
+            if not (0 <= f < filas and 0 <= c < columnas):
+                raise ValueError("Mina fuera del tablero")
+        return set(self._posiciones)
     
 
 

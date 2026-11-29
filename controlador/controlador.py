@@ -47,7 +47,7 @@ class Controlador:
         if self._partida_terminada():
             return None
 
-        metodo = getattr(self.motor, "abrir", None)
+        metodo = getattr(self.motor, "abrir", None) or getattr(self.motor, "descubrir", None)
         if metodo is not None:
             return metodo(fila, columna)
 
@@ -72,8 +72,9 @@ class Controlador:
         raise AttributeError("El motor no ofrece una operación para alternar banderas")
 
     def _partida_terminada(self) -> bool:
-        # Delegamos el estado final al motor; el Controller no repite sus reglas.
-        metodo = getattr(self.motor, "partida_terminada", None)
-        if metodo is None:
-            return False
-        return bool(metodo())
+         metodo = getattr(self.motor, "partida_terminada", None)
+         if metodo is not None:
+            return bool(metodo())
+         return bool(getattr(self.motor, "terminado", False))
+     
+    
