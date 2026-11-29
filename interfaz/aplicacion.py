@@ -13,6 +13,8 @@ from motor.modelo import Juego
 from interfaz.tablero import Tablero
 from motor.eventos import AdaptadorEventosMotor
 
+FONDO = "#1e1e1e"
+TEXTO = "white"
 
 
 class Aplicacion(tk.Tk):
@@ -20,6 +22,15 @@ class Aplicacion(tk.Tk):
     def __init__(self):
         """ Se crea la ventana con su barra superior y se va a empezar la partida."""
         super().__init__()
+        self.configure(bg=FONDO)                       
+        barra = tk.Frame(self, bg=FONDO)
+
+        self.etiqueta_tiempo = tk.Label(barra, text="Tiempo: 0", width=10, bg=FONDO, fg=TEXTO)
+        self.etiqueta_minas = tk.Label(barra, text="Minas: 0", width=10, bg=FONDO, fg=TEXTO)
+
+        self.etiqueta_estado = tk.Label(self, text="", font=("Helvetica", 14, "bold"), bg=FONDO)
+
+        self.marco = tk.Frame(self, bg=FONDO)
         self.title("Buscaminas")
         self.resizable(False, False)
 
