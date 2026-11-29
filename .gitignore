@@ -8,3 +8,5 @@ venv/
 
 # Configuración local de IDE
 .idea/
+__pycache__/
+*.pyc
