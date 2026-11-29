@@ -15,6 +15,8 @@ COLORES = {
 CCUBIERTA = "#c0c0c0"
 CDESCUBIERTA = "#e6e6e6"
 CEXPLOSION = "#ff4040"
+CFONDO = "#1e1e1e"
+
 
 
 class Tablero(tk.Frame):
@@ -32,7 +34,7 @@ class Tablero(tk.Frame):
         izquierdo(function): se llama con (fila, columna) al hacer clic izquierdo.
         derecho(function): se llama con (fila, columna) al hacer clic derecho.
         """
-        super().__init__(padre)
+        super().__init__(padre, bg=CFONDO)
         self.filas = filas
         self.columnas = columnas
         self.izquierdo = izquierdo
