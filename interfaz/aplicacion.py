@@ -1,10 +1,3 @@
-import tkinter as tk
-from tkinter import ttk
-
-from controlador import Controlador, FabricaNiveles
-from motor.modelo import Juego
-from interfaz.tablero import Tablero
-
 """Ventana principal del Buscaminas
  
 Se ve el tablero, el menú de nivel, el contador de minas y el temporizador.
@@ -12,10 +5,20 @@ Los clics se mandan al controlador, que se los pasa al motor del juego, y el
 motor avisa de los cambios con el método evento para redibujar la pantalla.
 """
 
+import tkinter as tk
+from tkinter import ttk
+
+from controlador import Controlador, FabricaNiveles
+from motor.modelo import Juego
+from interfaz.tablero import Tablero
+from motor.eventos import AdaptadorEventosMotor
+
+
+
 class Aplicacion(tk.Tk):
     """ Es la ventana principal"""
     def __init__(self):
-        """ Se crea la ventaa con su barra superior y se va a empezar la partida."""
+        """ Se crea la ventana con su barra superior y se va a empezar la partida."""
         super().__init__()
         self.title("Buscaminas")
         self.resizable(False, False)
@@ -57,10 +60,17 @@ class Aplicacion(tk.Tk):
         self.nueva_partida()
 
     def cambio_de_nivel(self, evento):
-        """ Se llama al elegir un nivel en el menú; se empieza una partida nueva."""
+        """ 
+        Se llama al elegir un nivel en el menú; se empieza una partida nueva.
+        
+        Parámetros:
+        evento(tk.Event): aviso de Tkinter; no se usa.
+    
+        """
         self.nueva_partida()
 
     def nueva_partida(self):
+        
         self.detener_temporizador()
         self.tiempo = 0
         self.etiqueta_tiempo.config(text="Tiempo: 0")
@@ -69,7 +79,9 @@ class Aplicacion(tk.Tk):
         clave = self.claves[self.nivel.get()]
         configuracion = self.controlador.iniciar_partida(clave)
         self.juego = Juego(configuracion.filas, configuracion.columnas,
-                           configuracion.minas, mensaje=self.evento)
+                           configuracion.minas)
+        self.conexion = AdaptadorEventosMotor(self.juego, self)
+        self.conexion.conectar()
         self.controlador.motor = self.juego
 
         if self.vista is not None:
@@ -80,15 +92,51 @@ class Aplicacion(tk.Tk):
         self.actualizarminas()
 
     def al_izquierdo(self, fila, columna):
-        """Clic izquierdo para abrir la casilla."""
+        """
+        Clic izquierdo para abrir la casilla.
+        
+        Parámetros:
+        fila(int): fila donde se hizo clic.
+        columna(int): columna donde se hizo clic.
+
+        """
         self.controlador.abrir_casilla(fila, columna)
 
     def al_derecho(self, fila, columna):
-        """Clic derecho para poner o quitar una bandera."""
+        """
+        Clic derecho para poner o quitar una bandera.
+        
+        Parámetros:
+        fila(int): fila donde se hizo clic.
+        columna(int): columna donde se hizo clic.
+        """
         self.controlador.alternar_bandera(fila, columna)
+        
+    def actualizar(self, evento):
+        """
+        Observador: recibe cada EventoModelo que publica el motor.
+
+        Parámetros:
+        evento(EventoModelo): tiene tipo (str) y datos (dict o None).
+        """
+        datos = evento.datos or {}
+        self.evento(evento.tipo, **datos)
 
     def evento(self, evento, casillas=None, fila=None, columna=None, puesta=None):
-        """ Se ven los avisos del juego y se actualiza."""
+        """ 
+        Se ven los avisos del juego y se actualiza.
+            
+        Parámetros:
+        evento(str): "Primera jugada", "Casillas descubiertas", "bandera",
+        "Perdiste" o "Ganaste".
+        casillas(list): posiciones (fila, columna) abiertas; solo en
+        "Casillas descubiertas".
+        fila(int): fila de la bandera; solo en "bandera".
+        columna(int): columna de la bandera; solo en "bandera".
+        puesta(bool): True si se puso la bandera y False si se quitó; solo en
+        "bandera".
+        
+        """
         if evento == "Primera jugada":
             self.iniciar_temporizador()
         elif evento == "Casillas descubiertas":
