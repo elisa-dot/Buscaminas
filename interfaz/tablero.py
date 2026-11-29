@@ -21,7 +21,17 @@ class Tablero(tk.Frame):
     """Cuadrícula de casillas"""
     def __init__(self, padre, filas, columnas, izquierdo, derecho):
         
-        """ Se crea la cuadrícula, se pone la ventana, filas, columnas, clic izquierdo y clic derecho"""
+        """ 
+        Se crea la cuadrícula, se pone la ventana, filas, columnas, clic izquierdo y clic derecho
+        
+            
+        Parámetros:
+        padre(tk.Frame):  ventana donde se dibuja el tablero.
+        filas(int): cantidad de filas.
+        columnas(int): cantidad de columnas.
+        izquierdo(function): se llama con (fila, columna) al hacer clic izquierdo.
+        derecho(function): se llama con (fila, columna) al hacer clic derecho.
+        """
         super().__init__(padre)
         self.filas = filas
         self.columnas = columnas
@@ -46,19 +56,34 @@ class Tablero(tk.Frame):
                 self._posiciones[celda] = (f, c)
 
     def clic_izquierdo(self, evento):
-        """Busca en qué casilla se hizo clic"""
+        
+        """Busca en qué casilla se hizo clic
+            Parámetros:
+            evento(tk.Event): el clic; evento.widget es la casilla donde se hizo.
+        """
         f, c = self._posiciones[evento.widget]
         self.izquierdo(f, c)
 
     def clic_derecho(self, evento):
-        """Busca en qué casilla se hizo clic"""
+        
+        """Busca en qué casilla se hizo clic
+           evento(tk.Event): el clic; evento.widget es la casilla donde se hizo.
+        """
 
         f, c = self._posiciones[evento.widget]
         self.derecho(f, c)
 
     def casilla(self, f, c, datos):
         
-        """ Se pinta la casilla dependiendo de su estado."""
+        """ 
+        Se pinta la casilla dependiendo de su estado en el tablero.
+        
+        Parámetros:
+        f(int): fila de la casilla.
+        c(int): columna de la casilla.
+        datos(Casilla): la casilla del modelo, con descubierta, tiene_mina,
+        minas_vecinas y bandera.
+        """
         celda = self._celdas[(f, c)]
         if datos.descubierta:
             if datos.tiene_mina:
@@ -76,14 +101,24 @@ class Tablero(tk.Frame):
 
     def dibujocompleto(self, tablero):
         
-        """ Se vuelve a pintar todas las casillas"""
+        """ 
+        Se vuelve a pintar todas las casillas
+        
+        Parámetros:
+        tablero(Tablero): el tablero del motor (motor.modelo), no esta vista.
+        """
         for f in range(self.filas):
             for c in range(self.columnas):
                 self.casilla(f, c, tablero.casilla(f, c))
 
     def mostrar_minas(self, tablero):
         
-        """ Cuando el jugador pierde se muestra donde estaban todas las minas."""
+        """ 
+        Cuando el jugador pierde se muestra donde estaban todas las minas.
+        
+        Parámetros:
+        tablero(Tablero): el tablero del motor (motor.modelo).
+        """
         self.dibujocompleto(tablero)
         for f in range(self.filas):
             for c in range(self.columnas):
