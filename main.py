@@ -1,7 +1,19 @@
-"""Clase main en donde se crea la ventana principal y se abre la ventana para que el 
-usuario pueda empezar a jugar."""
+"""Punto de entrada del programa Buscaminas."""
 
-from interfaz.aplicacion import Aplicacion
+
+def main() -> None:
+    try:
+        from interfaz.aplicacion import Aplicacion
+    except ModuleNotFoundError as error:
+        if error.name == "tkinter":
+            raise SystemExit(
+                "Tkinter no está instalado. Instálalo para ejecutar el programa."
+            ) from error
+        raise
+
+    aplicacion = Aplicacion()
+    aplicacion.mainloop()
+
 
 if __name__ == "__main__":
-    Aplicacion().mainloop()
+    main()
