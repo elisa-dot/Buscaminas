@@ -1,4 +1,4 @@
-"""Controller y coordinación MVC del Buscaminas."""
+"""Coordina las acciones de la vista con el motor del juego."""
 
 from __future__ import annotations
 
@@ -8,6 +8,8 @@ from .niveles import ConfiguracionNivel, FabricaNiveles
 
 
 class MotorBuscaminas(Protocol):
+    """Operaciones mínimas que necesita el Controller del motor."""
+
     def abrir(self, fila: int, columna: int) -> object: ...
 
     def alternar_bandera(self, fila: int, columna: int) -> object: ...
@@ -16,7 +18,11 @@ class MotorBuscaminas(Protocol):
 
 
 class Controlador:
-    """Coordina acciones de la vista con el motor sin contener reglas del juego."""
+    """Recibe acciones de la vista y las delega al motor.
+
+    Las reglas del juego permanecen en el modelo; el Controller solo
+    selecciona niveles y traduce las acciones del usuario.
+    """
 
     def __init__(
         self,
@@ -28,10 +34,12 @@ class Controlador:
         self.nivel_actual: ConfiguracionNivel | None = None
 
     def iniciar_partida(self, nivel: str) -> ConfiguracionNivel:
+        """Obtiene el nivel y crea una partida con su configuración."""
+
         configuracion = self.fabrica.crear(nivel)
         self.nivel_actual = configuracion
 
-        # Admite dos nombres de API para facilitar la integración con el motor.
+        # Se admiten varios nombres por compatibilidad con la API integrada.
         metodo = getattr(self.motor, "iniciar", None)
         if metodo is not None:
             metodo(configuracion.filas, configuracion.columnas, configuracion.minas)
@@ -43,7 +51,8 @@ class Controlador:
         return configuracion
 
     def abrir_casilla(self, fila: int, columna: int) -> object:
-        # El Controller impide acciones posteriores a victoria o derrota.
+        """Pide al motor que descubra una casilla si la partida continúa."""
+
         if self._partida_terminada():
             return None
 
@@ -58,6 +67,8 @@ class Controlador:
         raise AttributeError("El motor no ofrece una operación para abrir casillas")
 
     def alternar_bandera(self, fila: int, columna: int) -> object:
+        """Coloca o retira una bandera mediante el motor."""
+
         if self._partida_terminada():
             return None
 
@@ -72,9 +83,11 @@ class Controlador:
         raise AttributeError("El motor no ofrece una operación para alternar banderas")
 
     def _partida_terminada(self) -> bool:
-         metodo = getattr(self.motor, "partida_terminada", None)
-         if metodo is not None:
+        """Consulta el estado final sin repetir las reglas del modelo."""
+
+        metodo = getattr(self.motor, "partida_terminada", None)
+        if metodo is not None:
             return bool(metodo())
-         return bool(getattr(self.motor, "terminado", False))
-     
-    
+        return bool(getattr(self.motor, "terminado", False))
+
+
