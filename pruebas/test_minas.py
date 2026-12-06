@@ -1,21 +1,26 @@
+"""Pruebas unitarias del motor del Buscaminas.
+"""
+
 import unittest
 
 from motor.minas import minasAleatorias, minasFijas
 from motor.modelo import Estado, Juego, Tablero
 
 def juego(filas, columnas, minas, notificar =None):
+    """Crea un juego con minas fijas en las posiciones dadas."""
     return Juego(filas, columnas, len(minas), minasFijas(minas), notificar)
 
 class PruebasMinas(unittest.TestCase):
-    """Prueba para detectar que s pongan la cantidad correcta de minas"""
+    
     def test_minas_fijas(self):
+        """Prueba para detectar que se pongan la cantidad correcta de minas"""
         a = minasAleatorias(1).colocar(9,9,10)
         b = minasAleatorias(1).colocar(9,9,10)
         self.assertEqual(len(a),10)
         self.assertEqual(a,b)
     
-    """Prueba para detectar si la cantidad de las minas aleatorias son las pedidas"""
     def test_minas_aleatorias(self):
+        """Prueba para detectar si la cantidad de minas aleatorias son las pedidas"""
         a = Juego(9,9,10,minasAleatorias(3))
         b = Juego(9,9,10,minasAleatorias(3))
 
@@ -23,8 +28,8 @@ class PruebasMinas(unittest.TestCase):
         self.assertEqual(a.tablero.total_minas,10)
         self.assertEqual(self.minas_en_tablero(a), self.minas_en_tablero(b))
 
-    """Prueba para detectar qu eninguna mina se ponga fuera del tablero"""
     def test_fuera_tablero(self):
+        """Prueba para detectar que ninguna mina se ponga fuera del tablero"""
         with self.assertRaises(ValueError):
             minasFijas({(9,9)}).colocar(3,3)
     
@@ -38,8 +43,8 @@ class PruebasMinas(unittest.TestCase):
         
         return resultado
     
-    """Prueba para detectar sin las minas quedan en las posicione sdadas"""
     def test_minas_lugar_correcto(self):
+        """Prueba para detectar si las minas quedan en las posiciones dadas"""
         j = juego(3,3,{(0,0),(2,2)})
         self.assertEqual(self.minas_en_tablero(j), {(0,0),(2,2)})
         self.assertFalse(j.tablero.casilla(1,1).tiene_mina)
